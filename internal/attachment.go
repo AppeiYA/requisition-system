@@ -11,6 +11,7 @@ import (
 	requisitionadapter "github.com/AppeiYA/requisition-system/internal/attachment/adapters/out/requisition"
 	"github.com/AppeiYA/requisition-system/internal/attachment/adapters/out/storage/local"
 	s3adapter "github.com/AppeiYA/requisition-system/internal/attachment/adapters/out/storage/s3"
+	supabaseadapter "github.com/AppeiYA/requisition-system/internal/attachment/adapters/out/storage/supabase"
 	attachmenttelemetry "github.com/AppeiYA/requisition-system/internal/attachment/adapters/out/telemetry"
 	attachmentin "github.com/AppeiYA/requisition-system/internal/attachment/ports/in"
 	attachmentout "github.com/AppeiYA/requisition-system/internal/attachment/ports/out"
@@ -68,6 +69,17 @@ func newAttachmentStorage(cfg *config.Config) (attachmentout.FileStorage, error)
 			SecretAccessKey: cfg.Attachment.S3SecretAccessKey,
 			ForcePathStyle:  cfg.Attachment.S3ForcePathStyle,
 			UseSSL:          cfg.Attachment.S3UseSSL,
+		})
+	case "supabase":
+		return supabaseadapter.New(supabaseadapter.Options{
+			ProjectRef:      cfg.Attachment.SupabaseProjectRef,
+			Endpoint:        cfg.Attachment.SupabaseEndpoint,
+			Bucket:          cfg.Attachment.SupabaseBucket,
+			Region:          cfg.Attachment.SupabaseRegion,
+			AccessKeyID:     cfg.Attachment.SupabaseAccessKeyID,
+			SecretAccessKey: cfg.Attachment.SupabaseSecretAccessKey,
+			ForcePathStyle:  cfg.Attachment.SupabaseForcePathStyle,
+			UseSSL:          cfg.Attachment.SupabaseUseSSL,
 		})
 	default:
 		return nil, fmt.Errorf("unsupported attachment storage driver %q", cfg.Attachment.StorageDriver)

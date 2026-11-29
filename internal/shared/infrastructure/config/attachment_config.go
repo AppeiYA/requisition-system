@@ -37,12 +37,23 @@ type AttachmentConfig struct {
 	S3SecretAccessKey string
 	S3ForcePathStyle  bool
 	S3UseSSL          bool
+
+	// Supabase Storage uses its S3-compatible endpoint. When no explicit
+	// endpoint is set, the adapter derives it from SupabaseProjectRef.
+	SupabaseProjectRef      string
+	SupabaseEndpoint        string
+	SupabaseBucket          string
+	SupabaseRegion          string
+	SupabaseAccessKeyID     string
+	SupabaseSecretAccessKey string
+	SupabaseForcePathStyle  bool
+	SupabaseUseSSL          bool
 }
 
 func LoadAttachmentConfig() (*AttachmentConfig, error) {
 	driver := strings.ToLower(strings.TrimSpace(getEnv("ATTACHMENT_STORAGE_DRIVER", "local")))
-	if driver != "local" && driver != "s3" {
-		return nil, fmt.Errorf("ATTACHMENT_STORAGE_DRIVER must be local or s3")
+	if driver != "local" && driver != "s3" && driver != "supabase" {
+		return nil, fmt.Errorf("ATTACHMENT_STORAGE_DRIVER must be local, s3 or supabase")
 	}
 
 	root := getEnv("ATTACHMENT_LOCAL_ROOT", "./var/attachments")
@@ -156,6 +167,21 @@ func LoadAttachmentConfig() (*AttachmentConfig, error) {
 		return nil, err
 	}
 
+	supabaseProjectRef := getEnv("ATTACHMENT_SUPABASE_PROJECT_REF", "")
+	supabaseEndpoint := getEnv("ATTACHMENT_SUPABASE_ENDPOINT", "")
+	supabaseBucket := getEnv("ATTACHMENT_SUPABASE_BUCKET", "")
+	supabaseRegion := getEnv("ATTACHMENT_SUPABASE_REGION", "")
+	supabaseAccessKey := getEnv("ATTACHMENT_SUPABASE_ACCESS_KEY_ID", "")
+	supabaseSecretKey := getEnv("ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY", "")
+	supabaseForcePathStyle, err := getBoolEnv("ATTACHMENT_SUPABASE_FORCE_PATH_STYLE", true)
+	if err != nil {
+		return nil, err
+	}
+	supabaseUseSSL, err := getBoolEnv("ATTACHMENT_SUPABASE_USE_SSL", true)
+	if err != nil {
+		return nil, err
+	}
+
 	if driver == "s3" && strings.TrimSpace(bucket) == "" {
 		return nil, fmt.Errorf("ATTACHMENT_S3_BUCKET is required when the storage driver is s3")
 	}
@@ -164,6 +190,21 @@ func LoadAttachmentConfig() (*AttachmentConfig, error) {
 	}
 	if (accessKey == "") != (secretKey == "") {
 		return nil, fmt.Errorf("ATTACHMENT_S3_ACCESS_KEY_ID and ATTACHMENT_S3_SECRET_ACCESS_KEY must be set together")
+	}
+
+	if driver == "supabase" {
+		if strings.TrimSpace(supabaseBucket) == "" {
+			return nil, fmt.Errorf("ATTACHMENT_SUPABASE_BUCKET is required when the storage driver is supabase")
+		}
+		if strings.TrimSpace(supabaseProjectRef) == "" && strings.TrimSpace(supabaseEndpoint) == "" {
+			return nil, fmt.Errorf("ATTACHMENT_SUPABASE_PROJECT_REF or ATTACHMENT_SUPABASE_ENDPOINT is required when the storage driver is supabase")
+		}
+		if strings.TrimSpace(supabaseRegion) == "" {
+			return nil, fmt.Errorf("ATTACHMENT_SUPABASE_REGION is required when the storage driver is supabase")
+		}
+		if strings.TrimSpace(supabaseAccessKey) == "" || strings.TrimSpace(supabaseSecretKey) == "" {
+			return nil, fmt.Errorf("ATTACHMENT_SUPABASE_ACCESS_KEY_ID and ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY are required when the storage driver is supabase")
+		}
 	}
 
 	return &AttachmentConfig{
@@ -188,5 +229,13 @@ func LoadAttachmentConfig() (*AttachmentConfig, error) {
 		S3SecretAccessKey:        secretKey,
 		S3ForcePathStyle:         forcePathStyle,
 		S3UseSSL:                 useSSL,
+		SupabaseProjectRef:       supabaseProjectRef,
+		SupabaseEndpoint:         supabaseEndpoint,
+		SupabaseBucket:           supabaseBucket,
+		SupabaseRegion:           supabaseRegion,
+		SupabaseAccessKeyID:      supabaseAccessKey,
+		SupabaseSecretAccessKey:  supabaseSecretKey,
+		SupabaseForcePathStyle:   supabaseForcePathStyle,
+		SupabaseUseSSL:           supabaseUseSSL,
 	}, nil
 }
