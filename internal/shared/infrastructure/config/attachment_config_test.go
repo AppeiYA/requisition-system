@@ -28,6 +28,14 @@ var attachmentEnvVars = []string{
 	"ATTACHMENT_S3_SECRET_ACCESS_KEY",
 	"ATTACHMENT_S3_FORCE_PATH_STYLE",
 	"ATTACHMENT_S3_USE_SSL",
+	"ATTACHMENT_SUPABASE_PROJECT_REF",
+	"ATTACHMENT_SUPABASE_ENDPOINT",
+	"ATTACHMENT_SUPABASE_BUCKET",
+	"ATTACHMENT_SUPABASE_REGION",
+	"ATTACHMENT_SUPABASE_ACCESS_KEY_ID",
+	"ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY",
+	"ATTACHMENT_SUPABASE_FORCE_PATH_STYLE",
+	"ATTACHMENT_SUPABASE_USE_SSL",
 }
 
 func resetAttachmentEnv(t *testing.T) {
@@ -151,6 +159,55 @@ func TestLoadAttachmentConfigValidation(t *testing.T) {
 			name: "half credentials",
 			env:  map[string]string{"ATTACHMENT_S3_ACCESS_KEY_ID": "key"},
 		},
+		{
+			name: "supabase without bucket",
+			env: map[string]string{
+				"ATTACHMENT_STORAGE_DRIVER":             "supabase",
+				"ATTACHMENT_SUPABASE_PROJECT_REF":       "abcdefghijklmnopqrst",
+				"ATTACHMENT_SUPABASE_REGION":            "eu-west-1",
+				"ATTACHMENT_SUPABASE_ACCESS_KEY_ID":     "key",
+				"ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY": "secret",
+			},
+		},
+		{
+			name: "supabase without project ref or endpoint",
+			env: map[string]string{
+				"ATTACHMENT_STORAGE_DRIVER":             "supabase",
+				"ATTACHMENT_SUPABASE_BUCKET":            "attachments",
+				"ATTACHMENT_SUPABASE_REGION":            "eu-west-1",
+				"ATTACHMENT_SUPABASE_ACCESS_KEY_ID":     "key",
+				"ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY": "secret",
+			},
+		},
+		{
+			name: "supabase without region",
+			env: map[string]string{
+				"ATTACHMENT_STORAGE_DRIVER":             "supabase",
+				"ATTACHMENT_SUPABASE_PROJECT_REF":       "abcdefghijklmnopqrst",
+				"ATTACHMENT_SUPABASE_BUCKET":            "attachments",
+				"ATTACHMENT_SUPABASE_ACCESS_KEY_ID":     "key",
+				"ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY": "secret",
+			},
+		},
+		{
+			name: "supabase without credentials",
+			env: map[string]string{
+				"ATTACHMENT_STORAGE_DRIVER":       "supabase",
+				"ATTACHMENT_SUPABASE_PROJECT_REF": "abcdefghijklmnopqrst",
+				"ATTACHMENT_SUPABASE_BUCKET":      "attachments",
+				"ATTACHMENT_SUPABASE_REGION":      "eu-west-1",
+			},
+		},
+		{
+			name: "supabase half credentials",
+			env: map[string]string{
+				"ATTACHMENT_STORAGE_DRIVER":         "supabase",
+				"ATTACHMENT_SUPABASE_PROJECT_REF":   "abcdefghijklmnopqrst",
+				"ATTACHMENT_SUPABASE_BUCKET":        "attachments",
+				"ATTACHMENT_SUPABASE_REGION":        "eu-west-1",
+				"ATTACHMENT_SUPABASE_ACCESS_KEY_ID": "key",
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -200,5 +257,55 @@ func TestLoadAttachmentConfigS3CustomEndpointWithoutRegion(t *testing.T) {
 	}
 	if cfg.S3Endpoint != "http://localhost:9000" {
 		t.Errorf("S3Endpoint = %q", cfg.S3Endpoint)
+	}
+}
+
+func TestLoadAttachmentConfigSupabase(t *testing.T) {
+	resetAttachmentEnv(t)
+	t.Setenv("ATTACHMENT_STORAGE_DRIVER", "Supabase")
+	t.Setenv("ATTACHMENT_SUPABASE_PROJECT_REF", "abcdefghijklmnopqrst")
+	t.Setenv("ATTACHMENT_SUPABASE_BUCKET", "attachments")
+	t.Setenv("ATTACHMENT_SUPABASE_REGION", "eu-west-1")
+	t.Setenv("ATTACHMENT_SUPABASE_ACCESS_KEY_ID", "key")
+	t.Setenv("ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY", "secret")
+
+	cfg, err := LoadAttachmentConfig()
+	if err != nil {
+		t.Fatalf("LoadAttachmentConfig() error = %v", err)
+	}
+	if cfg.StorageDriver != "supabase" {
+		t.Errorf("StorageDriver = %q, want supabase", cfg.StorageDriver)
+	}
+	if !cfg.SupabaseForcePathStyle {
+		t.Error("SupabaseForcePathStyle = false, want true by default")
+	}
+	if !cfg.SupabaseUseSSL {
+		t.Error("SupabaseUseSSL = false, want true by default")
+	}
+	if cfg.SupabaseProjectRef != "abcdefghijklmnopqrst" {
+		t.Errorf("SupabaseProjectRef = %q", cfg.SupabaseProjectRef)
+	}
+}
+
+func TestLoadAttachmentConfigSupabaseExplicitEndpoint(t *testing.T) {
+	resetAttachmentEnv(t)
+	t.Setenv("ATTACHMENT_STORAGE_DRIVER", "supabase")
+	t.Setenv("ATTACHMENT_SUPABASE_ENDPOINT", "http://127.0.0.1:54321/storage/v1/s3")
+	t.Setenv("ATTACHMENT_SUPABASE_BUCKET", "attachments")
+	t.Setenv("ATTACHMENT_SUPABASE_REGION", "local")
+	t.Setenv("ATTACHMENT_SUPABASE_ACCESS_KEY_ID", "stub")
+	t.Setenv("ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY", "anon")
+	t.Setenv("ATTACHMENT_SUPABASE_FORCE_PATH_STYLE", "true")
+	t.Setenv("ATTACHMENT_SUPABASE_USE_SSL", "false")
+
+	cfg, err := LoadAttachmentConfig()
+	if err != nil {
+		t.Fatalf("LoadAttachmentConfig() error = %v", err)
+	}
+	if cfg.SupabaseEndpoint != "http://127.0.0.1:54321/storage/v1/s3" {
+		t.Errorf("SupabaseEndpoint = %q", cfg.SupabaseEndpoint)
+	}
+	if cfg.SupabaseUseSSL {
+		t.Error("SupabaseUseSSL = true, want false")
 	}
 }

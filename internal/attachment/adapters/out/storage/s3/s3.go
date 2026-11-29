@@ -50,6 +50,10 @@ type Options struct {
 	SecretAccessKey string
 	ForcePathStyle  bool
 	UseSSL          bool
+	// DisableRequestChecksums stops the SDK from adding x-amz-checksum-*
+	// headers to uploads. Some S3-compatible stores reject them; the adapter
+	// already computes and stores its own SHA-256 checksum.
+	DisableRequestChecksums bool
 }
 
 // Storage is an S3-backed FileStorage. The same instance also signs short-lived
@@ -94,6 +98,9 @@ func New(opts Options) (*Storage, error) {
 			o.BaseEndpoint = aws.String(endpoint)
 		}
 		o.UsePathStyle = opts.ForcePathStyle
+		if opts.DisableRequestChecksums {
+			o.RequestChecksumCalculation = aws.RequestChecksumCalculationWhenRequired
+		}
 	})
 
 	return &Storage{

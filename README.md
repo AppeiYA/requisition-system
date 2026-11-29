@@ -303,7 +303,7 @@ automatically). Required variables have no default and stop the app at boot.
 | `PASSWORD_RESET_REQUEST_COOLDOWN` | – | `1m` | Minimum gap between reset emails for one account |
 | `PASSWORD_RESET_MAX_PER_HOUR` | – | `5` | Maximum reset requests per account per rolling hour |
 | `PASSWORD_RESET_CLEANUP_RETENTION` | – | `168h` | How long spent token rows are kept; at least the token TTL |
-| `ATTACHMENT_STORAGE_DRIVER` | – | `local` | Storage driver: `local` or `s3` (S3-compatible) |
+| `ATTACHMENT_STORAGE_DRIVER` | – | `local` | Storage driver: `local`, `s3` (S3-compatible) or `supabase` (Supabase Storage S3) |
 | `ATTACHMENT_LOCAL_ROOT` | – | `./var/attachments` | Disk root for `local`; mount a volume here in production |
 | `ATTACHMENT_MAX_SIZE_BYTES` | – | `10485760` | Per-file cap (10 MiB), enforced in HTTP and in the use case |
 | `ATTACHMENT_MAX_PER_REF` | – | `10` | Maximum attachments per parent |
@@ -323,6 +323,13 @@ automatically). Required variables have no default and stop the app at boot.
 | `ATTACHMENT_S3_ACCESS_KEY_ID` / `ATTACHMENT_S3_SECRET_ACCESS_KEY` | – | – | Set both together, or leave both empty to use a task role |
 | `ATTACHMENT_S3_FORCE_PATH_STYLE` | – | `false` | MinIO path-style addressing |
 | `ATTACHMENT_S3_USE_SSL` | – | `true` | Scheme for a custom endpoint |
+| `ATTACHMENT_SUPABASE_PROJECT_REF` | with `supabase` | – | Project ref; the adapter derives `https://<ref>.storage.supabase.co/storage/v1/s3` |
+| `ATTACHMENT_SUPABASE_ENDPOINT` | – | – | Explicit S3 endpoint override (self-hosted or local Supabase) |
+| `ATTACHMENT_SUPABASE_BUCKET` | with `supabase` | – | Storage bucket name |
+| `ATTACHMENT_SUPABASE_REGION` | with `supabase` | – | Project region from the Storage S3 settings |
+| `ATTACHMENT_SUPABASE_ACCESS_KEY_ID` / `ATTACHMENT_SUPABASE_SECRET_ACCESS_KEY` | with `supabase` | – | S3 access keys generated in the Supabase dashboard |
+| `ATTACHMENT_SUPABASE_FORCE_PATH_STYLE` | – | `true` | Path-style addressing; Supabase requires it |
+| `ATTACHMENT_SUPABASE_USE_SSL` | – | `true` | Scheme when an explicit endpoint has no scheme |
 | `RATE_LIMIT_LOGIN_MAX` | – | `5` | Login attempts per client IP per window |
 | `RATE_LIMIT_LOGIN_WINDOW` | – | `15m` | Login rate-limit window |
 | `RATE_LIMIT_REFRESH_MAX` | – | `10` | Refresh attempts per client IP per window |
