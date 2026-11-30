@@ -34,8 +34,8 @@ func NewItemRepository(repository db.Repository, cache sharedcache.Cache) *ItemR
 }
 
 var saveItemQuery = `
-	INSERT INTO items (id, name, description, category_id, unit_cost, status, created_at, updated_at)
-	VALUES (:id, :name, :description, :category_id, :unit_cost, :status, :created_at, :updated_at)
+	INSERT INTO items (id, name, description, category_id, unit_cost, status, created_at)
+	VALUES (:id, :name, :description, :category_id, :unit_cost, :status, :created_at)
 `
 
 func (r *ItemRepository) SaveItem(ctx context.Context, item *requisitiondomain.Item) error {
