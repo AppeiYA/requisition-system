@@ -442,6 +442,48 @@ func TestRequestedItemRepositoryLifecycle(t *testing.T) {
 	require.Error(t, fixture.RequestedItemRepository.UpdateRequestedItemStatus(ctx, item))
 }
 
+func TestRequestedItemListPreservesCreationOrderWhenTimestampsTie(t *testing.T) {
+	fixture := newRequisitionRepositoryFixture(t)
+	ctx := context.Background()
+
+	// Requested items inserted in the same transaction share the same
+	// CURRENT_TIMESTAMP, and the public IDs are random. The list must still
+	// follow insertion (creation) order.
+	createdAt := time.Now().UTC()
+	ids := []string{
+		"ritem-order-first",
+		"ritem-order-second",
+		"ritem-order-third",
+	}
+	for _, id := range ids {
+		name, err := requisitiondomain.NewItemName("Item " + id)
+		require.NoError(t, err)
+		description, err := requisitiondomain.NewItemDescription("Description " + id)
+		require.NoError(t, err)
+		item, err := requisitiondomain.ReconstituteRequestedItem(
+			id,
+			name.Value(),
+			repositoryCategoryID,
+			description.Value(),
+			repositoryUserID,
+			requisitiondomain.RequestedItemUnreviewed.String(),
+			nil,
+			nil,
+			"",
+			createdAt,
+		)
+		require.NoError(t, err)
+		require.NoError(t, fixture.RequestedItemRepository.SaveRequestedItem(ctx, item))
+	}
+
+	unreviewed, err := fixture.RequestedItemRepository.ListUnreviewedRequestedItems(ctx, 10, 0)
+	require.NoError(t, err)
+	require.Len(t, unreviewed, len(ids))
+	for index, id := range ids {
+		require.Equal(t, id, unreviewed[index].ID(), "requested item at index %d", index)
+	}
+}
+
 func TestCatalogRepositories(t *testing.T) {
 	fixture := newRequisitionRepositoryFixture(t)
 	ctx := context.Background()

@@ -9,7 +9,7 @@ var _ = response.Response{}
 // listUnreviewedItemsDoc documents the listUnreviewed handler.
 //
 //	@Summary		List unreviewed requested items
-//	@Description	Returns free-filled requested items awaiting administrator review.
+//	@Description	Returns free-filled requested items awaiting administrator review, oldest first.
 //	@Tags			item
 //	@Produce		json
 //	@Security		BearerAuth

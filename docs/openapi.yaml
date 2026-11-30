@@ -2961,7 +2961,7 @@ paths:
                 - item
     /items/requested/unreviewed:
         get:
-            description: Returns free-filled requested items awaiting administrator review.
+            description: Returns free-filled requested items awaiting administrator review, oldest first.
             parameters:
                 - description: Maximum number of items to return (default 100, max 100)
                   in: query

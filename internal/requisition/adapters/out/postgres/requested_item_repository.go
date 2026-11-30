@@ -68,7 +68,7 @@ func (r *RequestedItemRepository) ListUnreviewedRequestedItems(ctx context.Conte
 			review_status, promoted_item_id, reviewed_by, reviewed_at, created_at
 		FROM requested_items
 		WHERE review_status = 'unreviewed'
-		ORDER BY created_at ASC, id ASC
+		ORDER BY created_at ASC, creation_sequence ASC
 		LIMIT $1 OFFSET $2
 	`, limit, offset); err != nil {
 		return nil, err
