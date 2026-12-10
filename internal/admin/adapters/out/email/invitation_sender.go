@@ -31,7 +31,7 @@ func (s *InvitationSender) SendInvitation(ctx context.Context, to string, invite
 	if err != nil {
 		u = &url.URL{Scheme: "http", Host: "localhost:3000"}
 	}
-	u.Path = "/register/invitation"
+	u.Path = "/register"
 	q := u.Query()
 	q.Set("token", token)
 	u.RawQuery = q.Encode()

@@ -71,6 +71,7 @@ func (a *App) Run() error {
 		Environment:    string(cfg.App.Env),
 	})
 	logger.SetDefault(appLogger)
+	appLogger.Info("app creds", slog.String("version", version.Version), slog.String("env", string(cfg.App.Env)), slog.String("frontend_url", cfg.Frontend.BaseURL))
 
 	shutdownOtel, err := otel.Setup(ctx)
 	if err != nil {
