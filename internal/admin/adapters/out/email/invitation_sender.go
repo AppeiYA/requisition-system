@@ -31,10 +31,7 @@ func (s *InvitationSender) SendInvitation(ctx context.Context, to string, invite
 	if err != nil {
 		u = &url.URL{Scheme: "http", Host: "localhost:3000"}
 	}
-	u.Path = "/register"
-	q := u.Query()
-	q.Set("token", token)
-	u.RawQuery = q.Encode()
+	u.Path = "/register" + url.PathEscape(token)
 
 	subject := "You're invited to join Requisition System"
 	body := fmt.Sprintf(`
